@@ -70,11 +70,23 @@ def parse_and_enforce_format(
     """
     text = (raw_llm_output or "").strip()
 
-    # Check if the LLM explicitly reported unavailable information
-    if (
-        UNAVAILABLE_MESSAGE.lower() in text.lower()
-        or "not available in the provided academic regulations document" in text.lower()
-    ):
+    # Check if the LLM explicitly reported unavailable information (exact or paraphrased refusal)
+    tl = text.lower()
+    refusal_patterns = (
+        UNAVAILABLE_MESSAGE.lower(),
+        "not available in the provided academic regulations document",
+        "not available in the provided document",
+        "provided documents do not contain",
+        "provided document does not contain",
+        "uploaded documents do not contain",
+        "context does not contain",
+        "do not contain enough information",
+        "does not contain enough information",
+        "do not contain information about",
+        "does not contain information about",
+        "no information about this in the provided",
+    )
+    if any(p in tl for p in refusal_patterns) and len(tl) < 280:
         return UNAVAILABLE_MESSAGE, UNAVAILABLE_MESSAGE, "None", "N/A", True
 
     # Extract sections with flexible regex (supports both new and legacy labels)

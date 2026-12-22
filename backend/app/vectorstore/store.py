@@ -6,6 +6,7 @@ import logging
 import math
 import pickle
 import re
+import threading
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -132,6 +133,7 @@ class HybridVectorStore:
 
         self._faiss_index = None
         self._chroma_collection = None
+        self._write_lock = threading.Lock()
 
     def _select_backend(self) -> str:
         if self.preferred_backend in {"auto", "faiss"}:
@@ -304,62 +306,63 @@ class HybridVectorStore:
         self.save()
 
     def upsert_document(self, doc_id: str, new_chunks: List[DocumentChunk], doc_meta: dict) -> None:
-        """Insert or replace ONE document's chunks/vectors while preserving all other indexed PDFs."""
-        for c in new_chunks:
-            c.doc_id = doc_id
+        """Thread-safely insert or replace ONE document's chunks/vectors while preserving all other indexed PDFs."""
+        with self._write_lock:
+            for c in new_chunks:
+                c.doc_id = doc_id
 
-        keep_indices = [i for i, c in enumerate(self.chunks) if c.doc_id != doc_id]
-        kept_chunks = [self.chunks[i] for i in keep_indices]
+            keep_indices = [i for i, c in enumerate(self.chunks) if c.doc_id != doc_id]
+            kept_chunks = [self.chunks[i] for i in keep_indices]
 
-        if self.embedding_engine.is_neural:
-            new_vecs = self.embedding_engine.fit_documents([c.text for c in new_chunks])
-            if kept_chunks and self.embeddings.shape[0] == len(self.chunks) and self.embeddings.shape[1] == new_vecs.shape[1]:
-                kept_vecs = self.embeddings[keep_indices]
-                self.chunks = kept_chunks + new_chunks
-                self.embeddings = np.vstack([kept_vecs, new_vecs]).astype(np.float32)
+            if self.embedding_engine.is_neural:
+                new_vecs = self.embedding_engine.fit_documents([c.text for c in new_chunks])
+                if kept_chunks and self.embeddings.shape[0] == len(self.chunks) and self.embeddings.shape[1] == new_vecs.shape[1]:
+                    kept_vecs = self.embeddings[keep_indices]
+                    self.chunks = kept_chunks + new_chunks
+                    self.embeddings = np.vstack([kept_vecs, new_vecs]).astype(np.float32)
+                else:
+                    self.chunks = new_chunks
+                    self.embeddings = new_vecs
             else:
-                self.chunks = new_chunks
-                self.embeddings = new_vecs
-        else:
-            # Sparse TF-IDF vocabulary depends on full corpus -> refit cleanly across all kept + new chunks
-            all_chunks = kept_chunks + new_chunks
-            self.chunks = all_chunks
-            self.embeddings = self.embedding_engine.fit_documents([c.text for c in all_chunks])
+                all_chunks = kept_chunks + new_chunks
+                self.chunks = all_chunks
+                self.embeddings = self.embedding_engine.fit_documents([c.text for c in all_chunks])
 
-        self.bm25.fit([c.text for c in self.chunks])
-        docs_map = self.manifest.setdefault("documents", {})
-        docs_map[doc_id] = {**doc_meta, "doc_id": doc_id, "status": "indexed"}
-        self.manifest["last_indexed_at"] = doc_meta.get("last_indexed_at")
-        self._refresh_aggregate_manifest()
-        self._build_native_index()
-        self.save()
+            self.bm25.fit([c.text for c in self.chunks])
+            docs_map = self.manifest.setdefault("documents", {})
+            docs_map[doc_id] = {**doc_meta, "doc_id": doc_id, "status": "indexed"}
+            self.manifest["last_indexed_at"] = doc_meta.get("last_indexed_at")
+            self._refresh_aggregate_manifest()
+            self._build_native_index()
+            self.save()
 
     def remove_document(self, doc_id: str) -> bool:
-        """Remove a single document's chunks/vectors without affecting other indexed PDFs."""
-        docs_map = self.manifest.setdefault("documents", {})
-        existed_in_manifest = docs_map.pop(doc_id, None) is not None
-        keep_indices = [i for i, c in enumerate(self.chunks) if c.doc_id != doc_id]
-        removed_any = len(keep_indices) != len(self.chunks)
+        """Thread-safely remove a single document's chunks/vectors without affecting other indexed PDFs."""
+        with self._write_lock:
+            docs_map = self.manifest.setdefault("documents", {})
+            existed_in_manifest = docs_map.pop(doc_id, None) is not None
+            keep_indices = [i for i, c in enumerate(self.chunks) if c.doc_id != doc_id]
+            removed_any = len(keep_indices) != len(self.chunks)
 
-        if not existed_in_manifest and not removed_any:
-            return False
+            if not existed_in_manifest and not removed_any:
+                return False
 
-        kept_chunks = [self.chunks[i] for i in keep_indices]
-        if not kept_chunks:
-            self.clear()
+            kept_chunks = [self.chunks[i] for i in keep_indices]
+            if not kept_chunks:
+                self.clear()
+                return True
+
+            self.chunks = kept_chunks
+            if self.embedding_engine.is_neural and self.embeddings.shape[0] >= max(keep_indices) + 1:
+                self.embeddings = self.embeddings[keep_indices].astype(np.float32)
+            else:
+                self.embeddings = self.embedding_engine.fit_documents([c.text for c in kept_chunks])
+
+            self.bm25.fit([c.text for c in self.chunks])
+            self._refresh_aggregate_manifest()
+            self._build_native_index()
+            self.save()
             return True
-
-        self.chunks = kept_chunks
-        if self.embedding_engine.is_neural and self.embeddings.shape[0] >= max(keep_indices) + 1:
-            self.embeddings = self.embeddings[keep_indices].astype(np.float32)
-        else:
-            self.embeddings = self.embedding_engine.fit_documents([c.text for c in kept_chunks])
-
-        self.bm25.fit([c.text for c in self.chunks])
-        self._refresh_aggregate_manifest()
-        self._build_native_index()
-        self.save()
-        return True
 
     def get_indexed_documents(self) -> List[dict]:
         docs_map = self.manifest.get("documents", {})

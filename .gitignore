@@ -28,6 +28,7 @@ backend/data/logs/*
 # Evaluation outputs (may contain excerpts from confidential PDFs)
 docs/evaluation_results.json
 docs/EVALUATION_REPORT.md
+backend/tests/nlp_eval_results.json
 
 # Node / Frontend
 frontend/node_modules/
