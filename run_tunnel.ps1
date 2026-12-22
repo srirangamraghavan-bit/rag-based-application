@@ -2,8 +2,19 @@
 # Keep this terminal open while your Netlify site is being demonstrated.
 $ErrorActionPreference = "Stop"
 
-$Cloudflared = Get-Command "cloudflared" -ErrorAction SilentlyContinue
-if (-not $Cloudflared) {
+$CloudflaredExe = (Get-Command "cloudflared" -ErrorAction SilentlyContinue).Source
+if (-not $CloudflaredExe) {
+    foreach ($Candidate in @(
+        "${env:ProgramFiles(x86)}\cloudflared\cloudflared.exe",
+        "$env:ProgramFiles\cloudflared\cloudflared.exe"
+    )) {
+        if ($Candidate -and (Test-Path $Candidate)) {
+            $CloudflaredExe = $Candidate
+            break
+        }
+    }
+}
+if (-not $CloudflaredExe) {
     Write-Host "cloudflared is not installed yet." -ForegroundColor Yellow
     Write-Host "Install it once by running:" -ForegroundColor Cyan
     Write-Host "  winget install --id Cloudflare.cloudflared -e" -ForegroundColor White
@@ -11,7 +22,8 @@ if (-not $Cloudflared) {
     exit 1
 }
 
+Write-Host "Using: $CloudflaredExe" -ForegroundColor DarkGray
 Write-Host "Starting Cloudflare HTTPS Quick Tunnel -> http://127.0.0.1:8000 ..." -ForegroundColor Cyan
 Write-Host "Copy the generated https://xxxx.trycloudflare.com URL into Netlify's VITE_API_BASE_URL variable." -ForegroundColor Green
 Write-Host "Press Ctrl+C to stop the tunnel when your demo ends." -ForegroundColor DarkGray
-& cloudflared tunnel --url http://127.0.0.1:8000
+& $CloudflaredExe tunnel --url http://127.0.0.1:8000
