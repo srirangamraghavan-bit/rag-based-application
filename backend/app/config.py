@@ -47,10 +47,14 @@ class Settings:
     app_name: str = "KLH University Academic Rules Assistant"
     version: str = "1.0.0"
 
-    # Storage paths
-    data_dir: Path = field(default_factory=lambda: BACKEND_DIR / "data")
-    documents_dir: Path = field(default_factory=lambda: BACKEND_DIR / "data" / "documents")
-    index_dir: Path = field(default_factory=lambda: BACKEND_DIR / "data" / "index")
+    # Storage paths (configurable via DATA_DIR for persistent disks in cloud hosting)
+    data_dir: Path = field(default_factory=lambda: Path(os.getenv("DATA_DIR", str(BACKEND_DIR / "data"))))
+    documents_dir: Path = field(
+        default_factory=lambda: Path(os.getenv("DATA_DIR", str(BACKEND_DIR / "data"))) / "documents"
+    )
+    index_dir: Path = field(
+        default_factory=lambda: Path(os.getenv("DATA_DIR", str(BACKEND_DIR / "data"))) / "index"
+    )
 
     # LLM configuration
     llm_provider: str = field(default_factory=lambda: os.getenv("LLM_PROVIDER", "auto").strip().lower())
@@ -100,6 +104,13 @@ class Settings:
             ).split(",")
             if origin.strip()
         ]
+    )
+    # Optional regex for Netlify production & deploy preview HTTPS domains
+    cors_origin_regex: str = field(
+        default_factory=lambda: os.getenv(
+            "CORS_ORIGIN_REGEX",
+            r"^https://([a-z0-9-]+--)?[a-z0-9-]+\.netlify\.app$",
+        ).strip()
     )
 
     def ensure_dirs(self) -> None:
