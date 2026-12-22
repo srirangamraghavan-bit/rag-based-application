@@ -1,0 +1,102 @@
+[
+  {
+    "id": "Q01",
+    "category": "attendance_promotion",
+    "query": "What is the minimum attendance needed for course promotion and to write the semester-end exam?",
+    "expected_keywords": ["attendance", "minimum"],
+    "expected_section": "",
+    "expected_page": null,
+    "is_unsupported": false,
+    "notes": "Official Genesis AI 1.0 Hackathon Query 1"
+  },
+  {
+    "id": "Q02",
+    "category": "attendance_medical_condonation",
+    "query": "I have 78% attendance because of a medical emergency. Can I write the semester-end exam, what must I do, and will I get attendance marks?",
+    "expected_keywords": ["medical", "exam"],
+    "expected_section": "",
+    "expected_page": null,
+    "is_unsupported": false,
+    "notes": "Official Genesis AI 1.0 Hackathon Query 2"
+  },
+  {
+    "id": "Q03",
+    "category": "evaluation_marks_split",
+    "query": "In the College of Engineering, how are marks split between Semester-In and Semester-End evaluation, and what is needed to pass?",
+    "expected_keywords": ["semester-in", "semester-end", "pass"],
+    "expected_section": "",
+    "expected_page": null,
+    "is_unsupported": false,
+    "notes": "Official Genesis AI 1.0 Hackathon Query 3"
+  },
+  {
+    "id": "Q04",
+    "category": "grading_table",
+    "query": "Under absolute grading, what letter grade and grade point does 72% get? When can relative grading be used?",
+    "expected_keywords": ["grade", "relative"],
+    "expected_section": "",
+    "expected_page": null,
+    "is_unsupported": false,
+    "notes": "Official Genesis AI 1.0 Hackathon Query 4"
+  },
+  {
+    "id": "Q05",
+    "category": "classification_distinction",
+    "query": "What are the conditions for First Class with Distinction, and does taking a supplementary exam affect it?",
+    "expected_keywords": ["distinction", "supplementary"],
+    "expected_section": "",
+    "expected_page": null,
+    "is_unsupported": false,
+    "notes": "Official Genesis AI 1.0 Hackathon Query 5"
+  },
+  {
+    "id": "Q06",
+    "category": "betterment_honors",
+    "query": "Who is eligible for a betterment exam, and how does it affect an Honors degree?",
+    "expected_keywords": ["betterment", "honors"],
+    "expected_section": "",
+    "expected_page": null,
+    "is_unsupported": false,
+    "notes": "Official Genesis AI 1.0 Hackathon Query 6"
+  },
+  {
+    "id": "Q07",
+    "category": "credit_registration_limits",
+    "query": "What is the maximum number of credits I can register for in a regular semester and in the summer term?",
+    "expected_keywords": ["credits", "summer"],
+    "expected_section": "",
+    "expected_page": null,
+    "is_unsupported": false,
+    "notes": "Official Genesis AI 1.0 Hackathon Query 7"
+  },
+  {
+    "id": "Q08",
+    "category": "minor_vs_double_major",
+    "query": "What is the difference between a Minor degree and a Double Major in additional credits required?",
+    "expected_keywords": ["minor", "double major", "credits"],
+    "expected_section": "",
+    "expected_page": null,
+    "is_unsupported": false,
+    "notes": "Official Genesis AI 1.0 Hackathon Query 8"
+  },
+  {
+    "id": "Q09",
+    "category": "malpractice_penalties",
+    "query": "What are the penalties for copying from unauthorised material and for impersonation in an examination?",
+    "expected_keywords": ["impersonation", "penalty"],
+    "expected_section": "",
+    "expected_page": null,
+    "is_unsupported": false,
+    "notes": "Official Genesis AI 1.0 Hackathon Query 9"
+  },
+  {
+    "id": "Q10",
+    "category": "branch_change",
+    "query": "Can I change my branch? Who is eligible, and from which semester does the change take effect?",
+    "expected_keywords": ["branch", "eligible", "semester"],
+    "expected_section": "",
+    "expected_page": null,
+    "is_unsupported": false,
+    "notes": "Official Genesis AI 1.0 Hackathon Query 10"
+  }
+]

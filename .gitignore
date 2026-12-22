@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Secrets & Environment Files (NEVER commit real credentials!)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Confidential PDFs, Vector Indexes & Logs (keep folder structure via .gitkeep)
+backend/data/documents/*
+!backend/data/documents/.gitkeep
+backend/data/index/*
+!backend/data/index/.gitkeep
+backend/data/logs/*
+!backend/data/logs/.gitkeep
+*.pdf
+
+# Evaluation outputs (may contain excerpts from confidential PDFs)
+docs/evaluation_results.json
+docs/EVALUATION_REPORT.md
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+.vite/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
